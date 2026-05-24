@@ -1,0 +1,157 @@
+export default function MindfulnessToolkit() {
+  const breathingSteps = [
+    { label: 'Inhale', seconds: 4 },
+    { label: 'Hold', seconds: 4 },
+    { label: 'Exhale', seconds: 6 },
+  ];
+
+  const groundingPrompts = [
+    'Name 5 things you can see.',
+    'Name 4 things you can physically feel.',
+    'Name 3 things you can hear.',
+    'Name 2 things you can smell.',
+    'Name 1 thing you can taste.',
+  ];
+
+  const reflections = [
+    'What is draining your energy right now?',
+    'What is one thing you can control today?',
+    'What are you avoiding that needs your attention?',
+    'What made you feel alive recently?',
+    'What would “enough” look like today?',
+  ];
+
+  const [stepIndex, setStepIndex] = React.useState(0);
+  const [seconds, setSeconds] = React.useState(breathingSteps[0].seconds);
+  const [running, setRunning] = React.useState(false);
+  const [journal, setJournal] = React.useState('');
+  const [reflection, setReflection] = React.useState(reflections[0]);
+
+  React.useEffect(() => {
+    if (!running) return;
+
+    const interval = setInterval(() => {
+      setSeconds((prev) => {
+        if (prev > 1) return prev - 1;
+
+        const nextIndex = (stepIndex + 1) % breathingSteps.length;
+        setStepIndex(nextIndex);
+        return breathingSteps[nextIndex].seconds;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [running, stepIndex]);
+
+  const currentStep = breathingSteps[stepIndex];
+
+  const randomReflection = () => {
+    const random = reflections[Math.floor(Math.random() * reflections.length)];
+    setReflection(random);
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-white p-6 font-sans">
+      <div className="max-w-6xl mx-auto grid gap-6 md:grid-cols-2">
+        <div className="bg-zinc-900 rounded-3xl p-6 shadow-2xl border border-zinc-800">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">
+                Mind Reset
+              </h1>
+              <p className="text-zinc-400 mt-1">
+                Slow the noise. Reclaim your focus.
+              </p>
+            </div>
+            <div className="text-xs uppercase tracking-[0.3em] text-cyan-400">
+              System Online
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center justify-center py-10">
+            <div className="w-56 h-56 rounded-full border-4 border-cyan-400 flex flex-col items-center justify-center shadow-[0_0_40px_rgba(34,211,238,0.3)] transition-all duration-700">
+              <div className="text-4xl font-bold mb-2">{seconds}</div>
+              <div className="text-xl uppercase tracking-[0.2em] text-cyan-300">
+                {currentStep.label}
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-8">
+              <button
+                onClick={() => setRunning(!running)}
+                className="px-5 py-3 rounded-2xl bg-cyan-500 text-black font-semibold hover:scale-105 transition"
+              >
+                {running ? 'Pause' : 'Start'}
+              </button>
+
+              <button
+                onClick={() => {
+                  setRunning(false);
+                  setStepIndex(0);
+                  setSeconds(breathingSteps[0].seconds);
+                }}
+                className="px-5 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 transition"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-6 border-t border-zinc-800 pt-6">
+            <h2 className="text-xl font-semibold mb-4">Grounding Sequence</h2>
+            <div className="space-y-3">
+              {groundingPrompts.map((prompt, index) => (
+                <div
+                  key={index}
+                  className="bg-zinc-800 rounded-2xl p-4 text-zinc-200"
+                >
+                  {prompt}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-zinc-900 rounded-3xl p-6 shadow-2xl border border-zinc-800 flex flex-col">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold">Mental Debrief</h2>
+            <p className="text-zinc-400 mt-1">
+              Awareness is leverage. Write clearly. Think clearly.
+            </p>
+          </div>
+
+          <div className="bg-zinc-800 rounded-2xl p-5 mb-5 border border-zinc-700">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-cyan-300">Reflection Prompt</h3>
+              <button
+                onClick={randomReflection}
+                className="text-sm px-3 py-2 rounded-xl bg-cyan-500 text-black font-medium hover:scale-105 transition"
+              >
+                New Prompt
+              </button>
+            </div>
+            <p className="text-lg">{reflection}</p>
+          </div>
+
+          <textarea
+            value={journal}
+            onChange={(e) => setJournal(e.target.value)}
+            placeholder="Write whatever is on your mind. No performance. No mask."
+            className="flex-1 min-h-[300px] rounded-2xl bg-black border border-zinc-700 p-5 text-zinc-100 outline-none focus:border-cyan-400 resize-none"
+          />
+
+          <div className="mt-5 grid grid-cols-3 gap-3">
+            {['Calm', 'Focused', 'Overloaded'].map((state) => (
+              <button
+                key={state}
+                className="rounded-2xl bg-zinc-800 py-3 hover:bg-zinc-700 transition"
+              >
+                {state}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
